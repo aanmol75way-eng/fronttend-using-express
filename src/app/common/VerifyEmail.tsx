@@ -15,7 +15,7 @@ const VerifyEmail = () => {
                 alert("Email verified successfully");
             }, 1000);
             setTimeout(() => {
-                navigate("/auth/login")
+                navigate("auth/clientlogin")
             }, 1500);
         }
         else {

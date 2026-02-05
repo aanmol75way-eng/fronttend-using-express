@@ -4,21 +4,17 @@ import Footer from "../common/Footer";
 
 export default function PublicLayout() {
     return (
-
-        <>
-            {/* Header at the top */}
-
+        <div className="min-h-screen flex flex-col">
+            {/* Header */}
             <Header />
 
-
             {/* Main content */}
-            <Outlet />
+            <main className="flex-1">
+                <Outlet />
+            </main>
 
-
-            {/* Footer at the bottom */}
-
+            {/* Footer */}
             <Footer />
-
-        </>
+        </div>
     );
 }

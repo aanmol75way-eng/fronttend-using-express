@@ -7,7 +7,7 @@ export default function ProtectRoutes({ children }: { children?: ReactNode }) {
   const token = useSelector((state: RootState) => state.user.token);
 
   if (!token) {
-    return <Navigate to="/auth/login" replace />;
+    return <Navigate to="auth/clientlogin" replace />;
   }
 
   // Render children when used as a wrapper, or Outlet when used as a route parent

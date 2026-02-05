@@ -9,7 +9,7 @@ import { Button } from "@mui/material";
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
 
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting }, } = useForm<RegisterForm>();
+  const { register, handleSubmit, watch, reset, formState: { errors, isSubmitting }, } = useForm<RegisterForm>();
 
   const password = watch("userPassword");
 
@@ -18,6 +18,7 @@ export default function Register() {
       console.log(data);
       await registerApi(data);
       alert("User registered successfully");
+      reset();
     }
     catch (err) {
       console.log(err);
@@ -163,7 +164,7 @@ export default function Register() {
         <p className="mt-6 text-center text-sm text-gray-600">
           Already have an account?
           <Link
-            to={'/auth/login'}
+            to={'auth/clientlogin'}
             className="ml-1 font-medium text-blue-600 hover:underline"
           >
             Login

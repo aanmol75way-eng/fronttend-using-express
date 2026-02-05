@@ -1,16 +1,28 @@
-export interface Job {
+export interface Service {
   _id: string;
-  companyImage: string;
-  companyName: string;
-  jobSkill: string[];
-  jobRole: string;
-  jobStatus: boolean;
+  serviceType: string;
+  serviceName: string;
+  serviceDescription: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface JobResponse {
-  success: boolean;
-  count: number;
-  data: Job[];
+export interface ServiceResponse {
+  status: boolean;
+  data: Service[];
 }
+
+
+export interface Application {
+  _id: string;
+  userName: string;
+  userEmail: string;
+  serviceId: Service;
+  bugStatus: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface ApplicationResponse {
+  status: boolean;
+  data: Application[];
+} 

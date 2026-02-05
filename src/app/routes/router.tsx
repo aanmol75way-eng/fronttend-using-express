@@ -1,26 +1,25 @@
 import { createBrowserRouter } from "react-router-dom";
 import PublicLayout from "../layout/PublicLayout";
 import Home from "../pages/Home";
-import About from "../pages/About";
 import AuthRoute from "./AuthRoute";
 import Login from "../common/Login";
 import Register from "../common/Register";
-import ProtectRoutes from "./ProtectRoutes";
 import Cart from "../pages/Cart";
 import Dashboard from "../pages/Dashboard";
 import DashboardLayout from "../layout/DashboardLayout";
 import ApplicationForm from "../pages/ApplicationForm";
 import VerifyEmail from "../common/VerifyEmail";
-
+import AdminLayout from "../adminpages/adminLayout/AdminLayout";
+import AdminLogin from "../adminpages/admincommon/AdminLogin";
+import ProtectRoutes from "./ProtectRoutes";
 
 export const router = createBrowserRouter([
-  // 🌍 PUBLIC ROUTES
+
   {
     path: "/",
     element: <PublicLayout />,
     children: [
       { index: true, element: <Home /> },
-      { path: "about", element: <About /> },
       { path: "verify-email/:token", element: <VerifyEmail /> },
     ],
   },
@@ -31,7 +30,8 @@ export const router = createBrowserRouter([
     children: [
       {
         children: [
-          { path: "login", element: <Login /> },
+          { path: "clientlogin", element: <Login /> },
+          { path: "adminlogin", element: <AdminLogin /> },
           { path: "register", element: <Register /> },
         ],
       },
@@ -43,7 +43,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "/dashboard",
-        element: <DashboardLayout />,
+        element: <PublicLayout />,
         children: [
           { index: true, element: <Dashboard /> },
           { path: "cart", element: <Cart /> },
@@ -52,4 +52,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
+
+
 ]);

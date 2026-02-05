@@ -1,19 +1,48 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import Cookies from "js-cookie";
 
-interface LoginObj {
+
+export interface LoginObj {
   userName: string | null;
   userEmail: string | null;
   token: string | null;
 }
 
-const initialState: LoginObj = {
-  userName: null,
-  userEmail: null,
-  token: null,
+
+const getUserFromCookies = (): LoginObj => {
+  try {
+    const userCookie = Cookies.get("user");
+
+    if (!userCookie) {
+      return {
+        userName: null,
+        userEmail: null,
+        token: null,
+      };
+    }
+
+    const parsedUser = JSON.parse(userCookie);
+
+    return {
+      userName: parsedUser.userName ?? null,
+      userEmail: parsedUser.userEmail ?? null,
+      token: parsedUser.token ?? null,
+    };
+  } catch (error) {
+    console.error("Failed to parse user cookie", error);
+    return {
+      userName: null,
+      userEmail: null,
+      token: null,
+    };
+  }
 };
 
-export let loginSlice = createSlice({
+
+const initialState: LoginObj = getUserFromCookies();
+
+
+export const loginSlice = createSlice({
   name: "login",
   initialState,
   reducers: {
@@ -21,25 +50,29 @@ export let loginSlice = createSlice({
       state.userName = action.payload.userName;
       state.userEmail = action.payload.userEmail;
       state.token = action.payload.token;
-      console.log(action.payload.userName)
-      Cookies.set("userName", action.payload.userName ?? "");
-      Cookies.set("userEmail", action.payload.userEmail ?? "");
-      Cookies.set("token", action.payload.token ?? "", {
-        expires: 7,
-        sameSite: "strict",
-      });
+
+      Cookies.set(
+        "user",
+        JSON.stringify(action.payload),
+        {
+          expires: 7,
+          secure: true,
+          sameSite: "strict",
+        }
+      );
     },
 
     logout: (state) => {
       state.userName = null;
       state.userEmail = null;
       state.token = null;
-      Cookies.remove("userName");
-      Cookies.remove("userEmail");
-      Cookies.remove("token");
+
+      Cookies.remove("user");
     },
   },
 });
+
+/* ============ EXPORTS ============ */
 
 export const { setLogin, logout } = loginSlice.actions;
 export default loginSlice.reducer;

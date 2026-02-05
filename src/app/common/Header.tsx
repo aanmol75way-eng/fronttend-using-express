@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 import { logout } from "../redux/slice/loginSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,28 +8,45 @@ import type { RootState } from "../redux/store/store";
 
 const navLinks = [
   { name: "Home", path: "/" },
-  { name: "About", path: "/about" },
-  { name: "cart", path: "/dashboard/cart" },
+  { name: "Cart", path: "/dashboard/cart" },
 ];
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
-  let token = useSelector((store: RootState) => store.user.token)
-  let userName = Cookies.get("userName")
-  let dispatch = useDispatch()
-  console.log(token)
+
+  const token = useSelector((store: RootState) => store.user.token);
+  const userName = Cookies.get("userName");
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  /* Close dropdown when clicking outside */
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setLoginOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   return (
     <header className="sticky top-0 z-50 bg-white shadow">
-
       <div className="mx-auto max-w-7xl px-4">
         <div className="flex h-16 items-center justify-between">
 
           {/* Logo */}
           <div className="text-xl font-bold text-blue-600">
-            CodePencil
+            Fix-Bug Services
           </div>
 
-          {/* Desktop / Tablet Menu */}
+          {/* Desktop Nav */}
           <nav className="hidden md:flex items-center space-x-8">
             {navLinks.map((link) => (
               <Link
@@ -42,42 +59,69 @@ export default function Header() {
             ))}
           </nav>
 
-          {/* Desktop Button */}
+          {/* Right Side */}
           <div className="hidden md:block">
-            {
-              token ?
-                <div className="relative group">
-                  {/* User Icon */}
-                  <div className="flex items-center cursor-pointer">
-                    <span className="text-2xl">👤</span>
-                  </div>
-                  {/* Hover Dropdown */}
-                  <div
-                    className="absolute right-0 mt-0 w-48 bg-white border rounded-lg shadow-lg opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto" >
-                    <div className="px-4 py-3 border-b">
-                      <p className="text-sm text-gray-500">Signed in as</p>
-                      <p className="font-semibold truncate">{userName}</p>
-                    </div>
+            {token ? (
+              /* User Dropdown */
+              <div className="relative group">
+                <button className="text-2xl" >👤</button>
 
-                    <button onClick={() => dispatch(logout())} className="cursor-pointer   w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 transition">Logout</button>
+                <div className="absolute right-0 mt-2 w-48 bg-white border rounded-lg shadow-lg">
+                  <div className="px-4 py-3 border-b">
+                    <p className="text-sm text-gray-500">Signed in as</p>
+                    <p className="font-semibold truncate">{userName}</p>
                   </div>
-                </div>
-                :
-                <Link to="/auth/login">
-                  <button className="cursor-pointer  rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 transition">
-                    Login
+
+                  <button
+                    onClick={() => dispatch(logout())}
+                    className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 transition"
+                  >
+                    Logout
                   </button>
-                </Link>
-            }
+                </div>
+              </div>
+            ) : (
+              /* Login Dropdown (onClick) */
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  onClick={() => setLoginOpen((prev) => !prev)}
+                  className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 transition"
+                >
+                  Login
+                </button>
 
+                {loginOpen && (
+                  <div className="absolute right-0  w-44 bg-white border rounded-lg shadow-lg">
+                    <button
+                      onClick={() => {
+                        navigate("auth/clientlogin");
+                        setLoginOpen(false);
+                      }}
+                      className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
+                    >
+                      Client Login
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setLoginOpen(false);
+                      }}
+                      className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100"
+                    >
+                      <Link to={`auth/adminlogin`}   > Admin Login</Link>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden text-gray-700"
+            className="md:hidden"
             onClick={() => setIsOpen(!isOpen)}
           >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
+            {isOpen ? <X /> : <Menu />}
           </button>
         </div>
       </div>
@@ -90,23 +134,33 @@ export default function Header() {
               <Link
                 key={link.name}
                 to={link.path}
-                className="rounded-md px-3 py-2 text-gray-700 hover:bg-gray-100"
                 onClick={() => setIsOpen(false)}
+                className="rounded-md px-3 py-2 hover:bg-gray-100"
               >
                 {link.name}
               </Link>
             ))}
-            <button className="mt-2 rounded-md bg-blue-600 px-4 py-2 text-white">
-              <Link to={'/auth/login'}>Login</Link>
-            </button>
+
+            {!token && (
+              <>
+                <button
+                  onClick={() => navigate("clientlogin")}
+                  className="rounded-md bg-blue-600 px-4 py-2 text-white"
+                >
+                  Client Login
+                </button>
+
+                <button
+                  onClick={() => navigate("adminlogin")}
+                  className="rounded-md bg-gray-100 px-4 py-2"
+                >
+                  Admin Login
+                </button>
+              </>
+            )}
           </nav>
         </div>
       )}
     </header>
   );
 }
-
-
-
-
-
